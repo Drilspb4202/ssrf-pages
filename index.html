@@ -1,6 +1,10 @@
-<html><body>
-<input id="t" type="text" value="">
-<button id="b" onclick="fetch('https://webhook.site/25aba871-7538-4ea5-8422-fd3fc457d552/clicked?v='+document.getElementById('t').value)">GO</button>
-<div id="r">INIT</div>
-<script>document.getElementById('r').innerText='READY';</script>
-</body></html>
+<html><body><div id="r">START</div><script>
+const t0=Date.now();
+let x=0;
+// CPU burn 10 seconds
+while(Date.now()-t0 < 10000){ x+=Math.sqrt(x+1)*Math.random(); }
+// Memory burn: allocate 500MB of strings
+const chunks=[];
+for(let i=0;i<500;i++){ chunks.push('A'.repeat(1024*1024)); }
+document.getElementById('r').innerText='BURNED: x='+x.toFixed(0)+' chunks='+chunks.length+' time='+(Date.now()-t0)+'ms';
+</script></body></html>
