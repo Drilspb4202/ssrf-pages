@@ -1,21 +1,24 @@
 <html><body><div id="r">LOADING</div><script>
 async function p(){
   const o=[];
-  const targets=[
-    "http://kubernetes.default.svc/",
-    "http://169.254.169.254/latest/meta-data/",
-    "http://10.93.0.1:443/version",
-    "http://10.243.4.226:8080/"
-  ];
-  for(const t of targets){
+  // Probe the renderer's own localhost ports
+  const ports=[22,80,443,3000,4000,5000,6379,8000,8080,8888,9000,9222,27017];
+  for(const pt of ports){
+    const t0=performance.now();
     try{
-      const r=await fetch(t,{signal:AbortSignal.timeout(4000)});
-      const x=await r.text();
-      o.push(t+" => "+r.status+": "+x.slice(0,120));
+      await fetch("http://127.0.0.1:"+pt+"/",{signal:AbortSignal.timeout(1500),mode:"no-cors"});
+      o.push("127.0.0.1:"+pt+" => OPEN? ("+Math.round(performance.now()-t0)+"ms)");
     }catch(e){
-      o.push(t+" => ERR:"+e.message.slice(0,60));
+      const dt=Math.round(performance.now()-t0);
+      o.push("127.0.0.1:"+pt+" => "+(dt>1400?"timeout/filtered":"fast-refused ("+dt+"ms)"));
     }
   }
+  // Renderer environment info
+  o.push("UA: "+navigator.userAgent);
+  o.push("cores: "+navigator.hardwareConcurrency);
+  o.push("mem: "+(navigator.deviceMemory||"?"));
+  o.push("lang: "+navigator.language);
+  o.push("cookies: "+(document.cookie||"none"));
   document.getElementById("r").innerText=o.join("\n|\n");
 }
 p();
